@@ -90,11 +90,17 @@ h1,.levels-head h2,dialog h2{font:700 clamp(34px,4vw,46px)/1.15 var(--serif);let
 .shot.broken{padding:30px 60px 30px 20px}.shot.broken img{display:none}
 .info{position:absolute;right:12px;bottom:12px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;
   background:#fffffff2;border-color:transparent;box-shadow:0 2px 9px #102f2238;color:var(--green);font:italic 700 19px/1 var(--serif)}
-.fav{position:absolute;right:12px;top:12px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;
-  background:#fffffff2;border-color:transparent;box-shadow:0 2px 9px #102f2238;color:#a04343}
-.fav .icon{width:20px;height:20px}.fav[aria-pressed=true] .icon,.thumb .heart{fill:currentColor}
-.thumb{position:relative}.thumb .heart{position:absolute;right:9px;top:9px;width:22px;height:22px;padding:4px;border-radius:50%;background:#fffffff2;color:#a04343}
-.thumb:not(.chosen) .heart{display:none}
+.stage{position:relative}
+.votes{position:absolute;right:20px;top:20px;display:flex;gap:8px;z-index:1}
+.vote{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;background:#fffffff2;border-color:transparent;box-shadow:0 2px 9px #102f2238;color:var(--tone)}
+.vote .icon,.mark .icon{width:20px;height:20px}.like{--tone:#26684c}.dislike{--tone:#a04343}
+.vote:hover{background:#fff;border-color:var(--tone)}.vote[aria-pressed=true]{background:var(--tone);color:#fff}
+.thumb{position:relative}.mark{position:absolute;right:9px;top:9px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--tone);color:#fff}
+.mark .icon{width:13px;height:13px;stroke-width:2.2}
+.thumb:not(.liked) .mark.like,.thumb:not(.disliked) .mark.dislike{display:none}
+.thumb.disliked img{opacity:.4}
+.reveal{flex:none;align-self:center;font-size:13px}
+#toast button{margin:-4px -8px -4px 12px;min-height:30px;padding:0 10px;background:#ffffff24;border-color:transparent;color:#fff;font-size:14px}
 .thumbs{display:flex;gap:10px;margin-top:11px;overflow-x:auto;padding:4px}
 @media(min-width:721px){.thumbs{flex-wrap:wrap}}
 .thumb{flex:none;width:132px;min-height:0;justify-content:flex-start;padding:5px;flex-direction:column;gap:5px;border-radius:10px;font-size:12px;font-weight:550;line-height:1.25;color:var(--text)}
@@ -166,7 +172,7 @@ textarea[readonly]{background:var(--paper);min-height:48dvh}
  #top{right:7px;bottom:8px;width:36px;height:36px;min-height:36px}dialog{padding:18px}
 }
 @media(max-width:560px){.example-grid{grid-template-columns:1fr}}
-@media(max-width:720px){.viewer{grid-column:1/-1;margin:0}.stage{padding:6px;min-height:110px}.thumb{width:108px}.thumb img,.thumb .blank{height:64px}}
+@media(max-width:720px){.viewer{grid-column:1/-1;margin:0}.stage{padding:6px;min-height:110px}.votes{right:12px;top:12px}.thumb{width:108px}.thumb img,.thumb .blank{height:64px}}
 @media(max-width:390px){.tier{font-size:12px;padding:7px 2px}.title{font-size:16px}.tool{width:31px}.tier:before{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
@@ -204,7 +210,8 @@ header .brand{font-size:22px;gap:10px}header .logo{width:41px;height:43px}
  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.6"/><path d="m16 16 5.4 5.4"/></symbol>
  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M2 7h3m5 0h12M2 17h12m5 0h3"/><circle cx="7.5" cy="7" r="2.5"/><circle cx="16.5" cy="17" r="2.5"/></symbol>
- <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5C5 15.5 2 12 2 8.2A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 10 2.2c0 3.8-3 7.3-10 12.3Z"/></symbol>
+ <symbol id="i-like" viewBox="0 0 24 24"><path d="M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z"/></symbol>
+ <symbol id="i-dislike" viewBox="0 0 24 24"><g transform="rotate(180 12 12)"><path d="M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z"/></g></symbol>
  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
 </svg>
 <header><div class="wrap">
@@ -275,7 +282,7 @@ header .brand{font-size:22px;gap:10px}header .logo{width:41px;height:43px}
   <div class="levels-head">
    <h2 id="levelsHeading">Level prompts <span id="count" aria-live="polite">30</span></h2>
    <div class="actions">
-    <button id="copyFavs" title="Copy your favourites as a list to paste into the chat"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span id="favCount"></span></button>
+    <button id="copyLikes" title="Copy your liked images as a list to paste into the chat"><svg class="icon" aria-hidden="true"><use href="#i-like"/></svg><span id="likeCount"></span></button>
     <label class="field search"><svg class="icon"><use href="#i-search"/></svg><input id="search" type="search" aria-label="Search levels" placeholder="Search levels…"></label>
     <label class="field"><svg class="icon"><use href="#i-filter"/></svg><span id="filterName">All difficulties</span><svg class="icon chevron"><use href="#i-down"/></svg><select id="filter" aria-label="Filter by difficulty"><option value="">All difficulties</option></select></label>
    </div>
@@ -383,16 +390,22 @@ const draft = $('#draft');
 let selected = 0;
 let editKey = null;
 let toastTimer;
-function notify(message) {
+function notify(message, undo) {
   const toast = $('#toast');
   toast.textContent = message;
+  if (undo) {
+    const btn = document.createElement('button');
+    btn.textContent = 'Undo';
+    btn.onclick = () => { undo(); notify('Image restored'); };
+    toast.append(btn);
+  }
   toast.hidden = false;
   toast.showPopover?.();
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toast.hidePopover?.();
     toast.hidden = true;
-  }, 2700);
+  }, undo ? 6000 : 2700);
 }
 
 function showDialog(title, hint, value, key = null, details = []) {
@@ -521,10 +534,15 @@ function imageDetails(level, image, label) {
   showDialog(levelTitle(level), label+'. This is the full prompt used for this image.', image.prompt, null, details);
 }
 
-// One favourite per level, saved in this browser as level -> image file.
-const favouriteKey = 'cosyLittleGames.favouriteImages.v1';
-let favourites = {};
-try { favourites = JSON.parse(localStorage.getItem(favouriteKey) || '{}') || {}; } catch { /* Start with none. */ }
+// Likes and dislikes, saved in this browser as image file -> 1 (like) or -1 (dislike).
+const voteKey = 'cosyLittleGames.imageVotes.v1';
+let votes = {};
+try {
+  const saved = localStorage.getItem(voteKey);
+  if (saved) votes = JSON.parse(saved) || {};
+  // First visit since likes replaced hearts: bring the hearts over. The old list is left untouched.
+  else Object.values(JSON.parse(localStorage.getItem('cosyLittleGames.favouriteImages.v1') || '{}') || {}).forEach(file => votes[file] = 1);
+} catch { /* Start with none. */ }
 // Themed rounds: wild cards (the default) and atmosphere.
 const kindOf = image => image.kind || 'Wild card';
 const roundRank = image => image.theme ? 1 + ['Wild card', 'Atmosphere', 'Atmosphere 2', 'Outdoors', 'Outdoors 2', 'Backdrop', 'Backdrop 2', 'Combined'].indexOf(kindOf(image)) : 0;
@@ -533,31 +551,32 @@ const imageLabel = image => {
   const same = allImages.filter(other => other.level === image.level && other.model === image.model && !other.theme);
   return image.model + (same.length > 1 ? ' · '+(same.indexOf(image)+1) : '');
 };
-const favouriteOf = level => allImages.find(image => image.level === level && image.file === favourites[level]);
-function updateFavouriteCount() {
-  $('#favCount').textContent = 'Copy favourites ('+rooms.filter((_,i) => favouriteOf(i+1)).length+'/'+rooms.length+')';
+const liked = image => votes[image.file] === 1;
+const disliked = image => votes[image.file] === -1;
+function updateLikeCount() {
+  $('#likeCount').textContent = 'Copy likes ('+allImages.filter(liked).length+')';
 }
-function toggleFavourite(image) {
-  if (favourites[image.level] === image.file) delete favourites[image.level];
-  else favourites[image.level] = image.file;
-  try { localStorage.setItem(favouriteKey, JSON.stringify(favourites)); }
-  catch { notify('Storage unavailable. Favourites last until you reload this page.'); }
-  updateFavouriteCount();
+function setVote(image, value) {
+  if (value) votes[image.file] = value;
+  else delete votes[image.file];
+  updateLikeCount();
+  try { localStorage.setItem(voteKey, JSON.stringify(votes)); return true; }
+  catch { return false; }
 }
-$('#copyFavs').onclick = () => {
-  const chosen = [];
+$('#copyLikes').onclick = () => {
+  const lines = [];
   const missing = [];
   rooms.forEach((room, i) => {
-    const image = favouriteOf(i+1);
-    if (image) chosen.push(levelTitle(i+1)+': '+imageLabel(image)+' ('+image.file.split('/').pop()+')');
-    else missing.push(i+1);
+    const images = allImages.filter(image => image.level === i+1 && liked(image));
+    if (!images.length) return missing.push(i+1);
+    lines.push(levelTitle(i+1), ...images.map(image => '- '+imageLabel(image)+' ('+image.file.split('/').pop()+')'));
   });
-  if (!chosen.length) return notify('No favourites yet. Click the heart on an image first.');
-  const text = 'Favourite images ('+chosen.length+' of '+rooms.length+')\n'+chosen.join('\n')+
-    (missing.length ? '\n\nNo favourite yet: levels '+missing.join(', ') : '');
-  copy(text, 'Favourites copied. Paste them into the chat.');
+  if (!lines.length) return notify('No likes yet. Click the thumbs up on an image first.');
+  const text = 'Liked images ('+allImages.filter(liked).length+')\n'+lines.join('\n')+
+    (missing.length ? '\n\nNo likes yet: levels '+missing.join(', ') : '');
+  copy(text, 'Likes copied. Paste them into the chat.');
 };
-updateFavouriteCount();
+updateLikeCount();
 
 // On this computer the full-size image is shown. Online, only the smaller copy exists. If one is missing, the other is tried.
 const onThisComputer = location.protocol === 'file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -575,12 +594,64 @@ function buildViewer(level) {
   viewer.append(stage, strip);
   const images = allImages.filter(image => image.level === level).sort((a,b) => roundRank(a)-roundRank(b) || modelRank(a.model)-modelRank(b.model)); // Themed rounds go last.
   const labelOf = imageLabel;
-  const markFavourite = () => strip.querySelectorAll('button').forEach(btn => {
-    const chosen = favouriteOf(level) === btn.image;
-    btn.classList.toggle('chosen', chosen);
-    btn.setAttribute('aria-label', labelOf(btn.image)+(chosen ? ', favourite' : ''));
-  });
+  const thumbs = [];
+  const reveal = document.createElement('button');
+  let current = null;
+  let showDisliked = false;
+  const visible = () => images.filter(image => showDisliked || !disliked(image));
+  const refresh = () => {
+    thumbs.forEach(btn => {
+      const image = btn.image;
+      btn.hidden = disliked(image) && !showDisliked;
+      btn.classList.toggle('liked', liked(image));
+      btn.classList.toggle('disliked', disliked(image));
+      btn.setAttribute('aria-pressed', image === current);
+      btn.setAttribute('aria-label', labelOf(image)+(liked(image) ? ', liked' : disliked(image) ? ', disliked' : ''));
+    });
+    const count = images.filter(disliked).length;
+    reveal.hidden = !count;
+    reveal.textContent = (showDisliked ? 'Hide ' : 'Show ')+count+' disliked';
+  };
+  const vote = (image, value) => {
+    const before = votes[image.file] || 0;
+    const after = before === value ? 0 : value;
+    const order = visible();
+    const stored = setVote(image, after);
+    if (after === -1) {
+      // Move on to the next image that is still showing, or back to the last one.
+      const at = order.indexOf(image);
+      if (!showDisliked) show([...order.slice(at+1), ...order.slice(0, at).reverse()][0] || null);
+      else show(image);
+      stage.querySelector('.dislike')?.focus({preventScroll:true});
+      notify(showDisliked ? 'Image disliked' : 'Image hidden', () => { setVote(image, before); show(image); });
+    } else {
+      show(image);
+      stage.querySelector(value === 1 ? '.like' : '.dislike').focus({preventScroll:true});
+    }
+    if (!stored) notify('Storage unavailable. Likes last until you reload this page.');
+  };
+  const voteButton = (image, value) => {
+    const name = value === 1 ? 'like' : 'dislike';
+    const on = votes[image.file] === value;
+    const btn = document.createElement('button');
+    btn.className = 'vote '+name;
+    btn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+    btn.title = on ? 'Remove '+name : value === 1 ? 'Like' : 'Dislike and hide';
+    btn.setAttribute('aria-pressed', on);
+    btn.setAttribute('aria-label', (value === 1 ? 'Like: ' : 'Dislike and hide: ')+labelOf(image));
+    btn.onclick = () => vote(image, value);
+    return btn;
+  };
   const show = image => {
+    const same = image && image === current && stage.querySelector('.shot');
+    current = image;
+    refresh();
+    if (!image) { stage.style.minHeight = ''; stage.textContent = 'You disliked every image for this level.'; return; }
+    const voting = document.createElement('div');
+    voting.className = 'votes';
+    voting.append(voteButton(image, 1), voteButton(image, -1));
+    if (same) { stage.querySelector('.votes').replaceWith(voting); return; }
+    if (stage.offsetHeight) stage.style.minHeight = stage.offsetHeight+'px'; // Hold the page still while the next image loads.
     const shot = document.createElement('div');
     const img = document.createElement('img');
     const info = document.createElement('button');
@@ -590,30 +661,19 @@ function buildViewer(level) {
     const sources = imageSources(image);
     img.onerror = () => {
       if (sources.length) { img.src = sources.shift(); return; }
+      stage.style.minHeight = '';
       shot.classList.add('broken');
       shot.prepend('Image file not found: '+image.file);
     };
+    img.onload = () => stage.style.minHeight = '';
     img.src = sources.shift();
     info.className = 'info';
     info.textContent = 'i';
     info.title = 'Model and prompt';
     info.setAttribute('aria-label','Show model and prompt for '+img.alt);
     info.onclick = () => imageDetails(level, image, labelOf(image));
-    const fav = document.createElement('button');
-    fav.className = 'fav';
-    fav.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>';
-    const paint = () => {
-      const chosen = favouriteOf(level) === image;
-      fav.setAttribute('aria-pressed', chosen);
-      fav.title = chosen ? 'Remove favourite' : 'Make this the favourite for this level';
-      fav.setAttribute('aria-label', 'Favourite: '+img.alt);
-      markFavourite();
-    };
-    fav.onclick = () => { toggleFavourite(image); paint(); };
-    paint();
-    shot.append(img, fav, info);
-    stage.replaceChildren(shot);
-    strip.querySelectorAll('button').forEach(btn => btn.setAttribute('aria-pressed', btn.image === image));
+    shot.append(img, info);
+    stage.replaceChildren(shot, voting);
   };
   images.forEach(image => {
     const btn = document.createElement('button');
@@ -635,8 +695,9 @@ function buildViewer(level) {
       btn.append(tag);
       btn.append(theme);
     }
-    btn.insertAdjacentHTML('beforeend','<svg class="icon heart" aria-hidden="true"><use href="#i-heart"/></svg>');
+    ['like','dislike'].forEach(name => btn.insertAdjacentHTML('beforeend','<span class="mark '+name+'"><svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg></span>'));
     btn.onclick = () => show(image);
+    thumbs.push(btn);
     strip.append(btn);
   });
   models.filter(model => !images.some(image => image.model === model)).forEach(model => {
@@ -647,7 +708,14 @@ function buildViewer(level) {
     slot.append(blank, model);
     strip.append(slot);
   });
-  if (images.length) show(favouriteOf(level) || images[0]);
+  reveal.className = 'reveal';
+  reveal.onclick = () => {
+    showDisliked = !showDisliked;
+    if (visible().includes(current)) refresh();
+    else show(visible()[0] || null);
+  };
+  strip.append(reveal);
+  if (images.length) show(images.find(liked) || visible()[0] || null);
   else stage.textContent = 'No images yet';
   return viewer;
 }
