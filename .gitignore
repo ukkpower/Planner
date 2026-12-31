@@ -25,5 +25,4 @@ dist-ssr
 *.sw?
 
 # Full-size room images stay on this computer; the page uses the smaller .webp copies
-room-image-originals/
 public/room-images/*.png

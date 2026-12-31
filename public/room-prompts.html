@@ -97,11 +97,15 @@ h1,.levels-head h2,dialog h2{font:700 clamp(34px,4vw,46px)/1.15 var(--serif);let
 .thumb{position:relative}.thumb .heart{position:absolute;right:9px;top:9px;width:22px;height:22px;padding:4px;border-radius:50%;background:#fffffff2;color:#a04343}
 .thumb:not(.chosen) .heart{display:none}
 .thumbs{display:flex;gap:10px;margin-top:11px;overflow-x:auto;padding:4px}
+@media(min-width:721px){.thumbs{flex-wrap:wrap}}
 .thumb{flex:none;width:132px;min-height:0;justify-content:flex-start;padding:5px;flex-direction:column;gap:5px;border-radius:10px;font-size:12px;font-weight:550;line-height:1.25;color:var(--text)}
 .thumb img,.thumb .blank{display:block;width:100%;height:78px;border-radius:6px;object-fit:cover;background:var(--paper)}
 .thumb[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
 .thumb.wild{background:#fbf5e8}.thumb small{font-size:11px;font-weight:450;color:var(--muted,inherit)}
-.wildtag{position:absolute;left:9px;top:9px;padding:2px 7px;border-radius:9px;background:#6b4a86;color:#fff;font-size:10.5px;font-weight:650}
+.thumb.backdrop{background:#f8edee}.backdrop .roundtag{background:#94455a}
+.thumb.outdoors{background:#edf4ea}.outdoors .roundtag{background:#3b6b3f}
+.thumb.atmosphere{background:#eef2f7}.atmosphere .roundtag{background:#2f5673}
+.roundtag{position:absolute;left:9px;top:9px;padding:2px 7px;border-radius:9px;background:#6b4a86;color:#fff;font-size:10.5px;font-weight:650}
 .thumb.waiting{display:flex;align-items:center;text-align:center;border:1px dashed #cacfc6;color:var(--faint);background:none}
 .details{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:14px 0;font-size:14px}
 .details dt{color:var(--faint)}.details dd{margin:0;font-weight:600;overflow-wrap:anywhere}
@@ -506,8 +510,11 @@ function imageDetails(level, image, label) {
 const favouriteKey = 'cosyLittleGames.favouriteImages.v1';
 let favourites = {};
 try { favourites = JSON.parse(localStorage.getItem(favouriteKey) || '{}') || {}; } catch { /* Start with none. */ }
+// Themed rounds: wild cards (the default) and atmosphere.
+const kindOf = image => image.kind || 'Wild card';
+const roundRank = image => image.theme ? 1 + ['Wild card', 'Atmosphere', 'Atmosphere 2', 'Outdoors', 'Outdoors 2', 'Backdrop', 'Backdrop 2', 'Combined'].indexOf(kindOf(image)) : 0;
 const imageLabel = image => {
-  if (image.theme) return image.model + ' · Wild card: ' + image.theme;
+  if (image.theme) return image.model + ' · ' + kindOf(image) + ': ' + image.theme;
   const same = allImages.filter(other => other.level === image.level && other.model === image.model && !other.theme);
   return image.model + (same.length > 1 ? ' · '+(same.indexOf(image)+1) : '');
 };
@@ -537,6 +544,10 @@ $('#copyFavs').onclick = () => {
 };
 updateFavouriteCount();
 
+// On this computer the full-size image is shown. Online, only the smaller copy exists. If one is missing, the other is tried.
+const onThisComputer = location.protocol === 'file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+const imageSources = image => (onThisComputer ? [image.file, image.view] : [image.view, image.file]).filter(Boolean);
+
 function buildViewer(level) {
   const viewer = document.createElement('div');
   const stage = document.createElement('div');
@@ -547,7 +558,7 @@ function buildViewer(level) {
   strip.setAttribute('role','group');
   strip.setAttribute('aria-label','Images for '+levelTitle(level));
   viewer.append(stage, strip);
-  const images = allImages.filter(image => image.level === level).sort((a,b) => Boolean(a.theme)-Boolean(b.theme) || modelRank(a.model)-modelRank(b.model)); // Wild cards go last.
+  const images = allImages.filter(image => image.level === level).sort((a,b) => roundRank(a)-roundRank(b) || modelRank(a.model)-modelRank(b.model)); // Themed rounds go last.
   const labelOf = imageLabel;
   const markFavourite = () => strip.querySelectorAll('button').forEach(btn => {
     const chosen = favouriteOf(level) === btn.image;
@@ -561,8 +572,13 @@ function buildViewer(level) {
     shot.className = 'shot';
     img.loading = 'lazy';
     img.alt = rooms[level-1][0]+' generated with '+labelOf(image);
-    img.onerror = () => { shot.classList.add('broken'); shot.prepend('Image file not found: '+(image.view || image.file)); };
-    img.src = image.view || image.file;
+    const sources = imageSources(image);
+    img.onerror = () => {
+      if (sources.length) { img.src = sources.shift(); return; }
+      shot.classList.add('broken');
+      shot.prepend('Image file not found: '+image.file);
+    };
+    img.src = sources.shift();
     info.className = 'info';
     info.textContent = 'i';
     info.title = 'Model and prompt';
@@ -597,8 +613,11 @@ function buildViewer(level) {
     if (image.theme) {
       const theme = document.createElement('small');
       theme.textContent = image.theme;
-      btn.classList.add('wild');
-      btn.insertAdjacentHTML('beforeend','<span class="wildtag">Wild card</span>');
+      const tag = document.createElement('span');
+      tag.className = 'roundtag';
+      tag.textContent = kindOf(image);
+      btn.classList.add(roundRank(image) === 1 ? 'wild' : kindOf(image).startsWith('Outdoors') ? 'outdoors' : /^(Backdrop|Combined)/.test(kindOf(image)) ? 'backdrop' : 'atmosphere');
+      btn.append(tag);
       btn.append(theme);
     }
     btn.insertAdjacentHTML('beforeend','<svg class="icon heart" aria-hidden="true"><use href="#i-heart"/></svg>');
